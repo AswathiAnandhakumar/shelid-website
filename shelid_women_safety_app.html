@@ -1,0 +1,843 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  #shelid{font-family:'Inter',sans-serif;background:#fdf2f8;min-height:600px;width:100%;position:relative;overflow:hidden;display:flex;flex-direction:column;border-radius:24px;max-width:390px;margin:0 auto;border:0.5px solid var(--color-border-tertiary)}
+  .screen{display:none;flex:1;flex-direction:column;overflow:hidden}
+  .screen.active{display:flex}
+
+  /* AUTH */
+  #auth-screen{background:linear-gradient(160deg,#6b21a8,#c026d3);justify-content:center;align-items:center;padding:24px;min-height:600px}
+  .auth-card{background:#fff;border-radius:20px;padding:32px 24px;width:100%;box-shadow:0 24px 60px rgba(107,33,168,0.3)}
+  .auth-logo{display:flex;align-items:center;gap:10px;margin-bottom:24px}
+  .logo-badge{width:40px;height:40px;background:linear-gradient(135deg,#7c3aed,#c026d3);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px}
+  .logo-name{font-size:24px;font-weight:800;background:linear-gradient(90deg,#6b21a8,#c026d3);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .auth-h{font-size:18px;font-weight:700;color:#1e1b2e;margin-bottom:4px}
+  .auth-sub{font-size:13px;color:#6b7280;margin-bottom:20px}
+  .tab-row{display:flex;background:#f5f0ff;border-radius:10px;padding:4px;margin-bottom:18px}
+  .tab-btn{flex:1;padding:7px;border:none;border-radius:7px;font-size:12px;font-weight:600;color:#6b7280;background:transparent;cursor:pointer;transition:all .2s}
+  .tab-btn.on{background:#fff;color:#7c3aed;box-shadow:0 1px 6px rgba(0,0,0,0.1)}
+  .lbl{display:block;font-size:12px;font-weight:600;color:#1e1b2e;margin-bottom:5px}
+  .inp{width:100%;padding:10px 12px;border:1.5px solid #e5e7eb;border-radius:10px;font-size:13px;color:#1e1b2e;background:#fafafa;outline:none;transition:border .2s;margin-bottom:12px}
+  .inp:focus{border-color:#7c3aed;background:#fff}
+  .sel{width:100%;padding:10px 12px;border:1.5px solid #e5e7eb;border-radius:10px;font-size:13px;color:#1e1b2e;background:#fafafa;outline:none;margin-bottom:12px;cursor:pointer}
+  .btn-grad{width:100%;padding:12px;border:none;border-radius:10px;font-size:14px;font-weight:700;color:#fff;background:linear-gradient(135deg,#7c3aed,#c026d3);cursor:pointer;transition:transform .15s;margin-bottom:10px}
+  .btn-grad:hover{transform:translateY(-1px)}
+  .btn-grad:active{transform:translateY(0)}
+  .btn-google{width:100%;padding:11px;border:1.5px solid #e5e7eb;border-radius:10px;background:#fff;font-size:13px;font-weight:600;color:#1e1b2e;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:14px;transition:border-color .2s}
+  .btn-google:hover{border-color:#7c3aed}
+  .divline{display:flex;align-items:center;gap:10px;margin:10px 0 14px}
+  .divline span{font-size:11px;color:#9ca3af;white-space:nowrap}
+  .divline::before,.divline::after{content:'';flex:1;height:1px;background:#e5e7eb}
+  .auth-sw{text-align:center;font-size:12px;color:#6b7280;margin-top:14px}
+  .auth-sw button{background:none;border:none;color:#7c3aed;font-weight:700;cursor:pointer;font-size:12px}
+
+  /* TOPBAR */
+  .topbar{background:#fff;border-bottom:1px solid #f0e7ff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10;flex-shrink:0}
+  .tb-logo{font-size:20px;font-weight:800;background:linear-gradient(90deg,#6b21a8,#c026d3);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .tb-right{display:flex;align-items:center;gap:10px}
+  .live-badge{background:#dc2626;color:#fff;font-size:10px;font-weight:700;border-radius:10px;padding:2px 7px;animation:blink-badge 1.5s ease-in-out infinite}
+  @keyframes blink-badge{0%,100%{opacity:1}50%{opacity:.5}}
+  .user-av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#c026d3);display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;cursor:pointer}
+
+  /* CONTENT */
+  .content-scroll{flex:1;overflow-y:auto;padding:16px}
+  .content-scroll::-webkit-scrollbar{width:3px}
+  .content-scroll::-webkit-scrollbar-thumb{background:#c084fc;border-radius:2px}
+
+  /* BOTTOM NAV */
+  .bottom-nav{background:#fff;border-top:1px solid #f0e7ff;display:flex;flex-shrink:0}
+  .nav-item{flex:1;padding:10px 4px 8px;border:none;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;font-weight:500;color:#9ca3af;transition:color .2s}
+  .nav-item.on{color:#7c3aed}
+  .nav-item i{font-size:20px}
+  .nav-dot{width:4px;height:4px;border-radius:50%;background:#7c3aed;opacity:0}
+  .nav-item.on .nav-dot{opacity:1}
+
+  /* CARDS */
+  .card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 2px 10px rgba(107,33,168,0.07)}
+  .sec-h{font-size:15px;font-weight:700;color:#1e1b2e;margin-bottom:12px;margin-top:4px}
+
+  /* HOME - SOS */
+  .sos-zone{text-align:center;margin-bottom:20px;padding-top:8px}
+  .sos-greeting{font-size:13px;color:#6b7280;margin-bottom:4px}
+  .sos-greeting strong{color:#1e1b2e}
+  .status-pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px;margin-bottom:16px}
+  .status-pill.safe{background:#dcfce7;color:#15803d}
+  .status-pill.live{background:#fef3c7;color:#92400e;animation:blink-badge 1.5s ease-in-out infinite}
+  .s-dot{width:6px;height:6px;border-radius:50%}
+  .s-dot.safe{background:#16a34a}
+  .s-dot.live{background:#d97706}
+  .sos-btn-wrap{width:140px;height:140px;border-radius:50%;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#fee2e2,#fecaca);box-shadow:0 0 0 10px rgba(220,38,38,.1),0 0 0 20px rgba(220,38,38,.05);animation:pulse-sos 2s ease-in-out infinite;cursor:pointer;border:none;transition:transform .15s}
+  .sos-btn-wrap:hover{transform:scale(1.03)}
+  .sos-btn-wrap:active{transform:scale(.96)}
+  @keyframes pulse-sos{0%,100%{box-shadow:0 0 0 10px rgba(220,38,38,.1),0 0 0 20px rgba(220,38,38,.05)}50%{box-shadow:0 0 0 14px rgba(220,38,38,.15),0 0 0 28px rgba(220,38,38,.07)}}
+  .sos-inner{width:96px;height:96px;border-radius:50%;background:linear-gradient(135deg,#dc2626,#b91c1c);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;box-shadow:0 8px 28px rgba(220,38,38,.45)}
+  .sos-word{font-size:26px;font-weight:800;letter-spacing:2px}
+  .sos-hint-text{font-size:11px;color:#6b7280;margin-top:4px}
+
+  /* QUICK ACTIONS GRID */
+  .qa-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+  .qa-btn{background:#fff;border-radius:12px;padding:14px 10px;display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer;border:2px solid transparent;transition:all .2s;box-shadow:0 2px 8px rgba(107,33,168,.07)}
+  .qa-btn:hover{border-color:#7c3aed;transform:translateY(-2px)}
+  .qa-icon{font-size:22px}
+  .qa-label{font-size:11px;font-weight:600;color:#1e1b2e;text-align:center}
+
+  /* SHAKE HINT */
+  .shake-hint{background:linear-gradient(135deg,#fef3c7,#fde68a);border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .shake-ic{font-size:20px;animation:shake-ic .7s ease-in-out infinite}
+  @keyframes shake-ic{0%,100%{transform:rotate(-15deg)}50%{transform:rotate(15deg)}}
+  .shake-txt{font-size:12px;color:#78350f;font-weight:500;line-height:1.4}
+
+  /* MAP SCREEN */
+  .map-placeholder{background:linear-gradient(135deg,#ede9fe,#fce7f3);border-radius:14px;height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:2px dashed #c084fc;margin-bottom:14px}
+  .map-pin{font-size:32px;animation:bounce-pin .9s ease-in-out infinite alternate}
+  @keyframes bounce-pin{from{transform:translateY(0)}to{transform:translateY(-8px)}}
+  .map-note{font-size:12px;color:#6b21a8;font-weight:500;text-align:center;padding:0 16px}
+  .filter-row{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;padding-bottom:4px}
+  .filter-row::-webkit-scrollbar{display:none}
+  .f-btn{padding:5px 12px;border-radius:20px;border:1.5px solid #e5e7eb;background:#fff;font-size:11px;font-weight:600;color:#6b7280;cursor:pointer;white-space:nowrap;transition:all .2s;flex-shrink:0}
+  .f-btn.on{border-color:#7c3aed;background:#f5f0ff;color:#7c3aed}
+  .loc-card{background:#fff;border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:12px;box-shadow:0 1px 6px rgba(107,33,168,.07);margin-bottom:8px}
+  .loc-ic{font-size:22px;flex-shrink:0}
+  .loc-name{font-size:13px;font-weight:600;color:#1e1b2e}
+  .loc-dist{font-size:11px;color:#6b7280;margin-top:2px}
+  .loc-type-badge{font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px}
+  .badge-police{background:#dbeafe;color:#1d4ed8}
+  .badge-hospital{background:#dcfce7;color:#15803d}
+  .badge-station{background:#fef3c7;color:#92400e}
+  .badge-shop{background:#f3e8ff;color:#7e22ce}
+
+  /* CONTACTS */
+  .contact-card{background:#fff;border-radius:13px;padding:14px;display:flex;align-items:center;gap:12px;box-shadow:0 1px 7px rgba(107,33,168,.07);margin-bottom:8px}
+  .c-av{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#c026d3);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px;flex-shrink:0}
+  .c-name{font-size:13px;font-weight:700;color:#1e1b2e}
+  .c-phone{font-size:11px;color:#6b7280;margin-top:1px}
+  .c-rel{font-size:10px;font-weight:700;color:#7c3aed;margin-top:2px}
+  .ic-btn{background:#f5f0ff;border:none;border-radius:8px;padding:7px;cursor:pointer;font-size:15px;transition:background .2s;line-height:1}
+  .ic-btn:hover{background:#ede9fe}
+  .ic-btn.del:hover{background:#fee2e2}
+  .fab-btn{position:absolute;bottom:80px;right:16px;width:48px;height:48px;border-radius:50%;border:none;cursor:pointer;background:linear-gradient(135deg,#7c3aed,#c026d3);color:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(124,58,237,.4);transition:transform .15s;z-index:5}
+  .fab-btn:hover{transform:scale(1.07)}
+
+  /* LOCATION */
+  .toggle-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .toggle-label h4{font-size:14px;font-weight:700;color:#1e1b2e}
+  .toggle-label p{font-size:12px;color:#6b7280;margin-top:2px}
+  .toggle{width:48px;height:26px;border-radius:13px;border:none;cursor:pointer;position:relative;transition:background .3s;flex-shrink:0}
+  .toggle.off{background:#e5e7eb}
+  .toggle.on{background:#7c3aed}
+  .toggle-thumb{position:absolute;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .3s;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+  .toggle.off .toggle-thumb{left:3px}
+  .toggle.on .toggle-thumb{left:25px}
+  .loc-info-box{background:#f0fdf4;border:1px solid #86efac;border-radius:10px;padding:12px;font-size:12px;color:#15803d;line-height:1.7;margin-bottom:14px}
+  .share-row{display:flex;gap:8px;margin-bottom:14px}
+  .share-opt{flex:1;padding:12px 8px;border:1.5px solid #e5e7eb;border-radius:12px;background:#fff;cursor:pointer;text-align:center;font-size:12px;font-weight:600;color:#1e1b2e;transition:all .2s}
+  .share-opt:hover{border-color:#7c3aed;background:#f5f0ff;color:#7c3aed}
+  .share-opt-ic{font-size:20px;margin-bottom:4px}
+  .link-row{display:flex;align-items:center;gap:8px;background:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 1px 7px rgba(107,33,168,.07)}
+  .link-txt{flex:1;font-size:11px;color:#6b7280;word-break:break-all}
+
+  /* TIPS */
+  .tip-card{background:#fff;border-radius:13px;padding:16px;border-left:4px solid #7c3aed;margin-bottom:10px;box-shadow:0 1px 7px rgba(107,33,168,.07)}
+  .tip-cat{font-size:10px;font-weight:700;color:#c026d3;text-transform:uppercase;letter-spacing:.8px;margin-bottom:5px}
+  .tip-title{font-size:13px;font-weight:700;color:#1e1b2e;margin-bottom:5px}
+  .tip-body{font-size:12px;color:#6b7280;line-height:1.6}
+  .helpline-card{background:linear-gradient(135deg,#f3e8ff,#fce7f3);border-radius:13px;padding:14px;margin-bottom:8px;display:flex;align-items:center;gap:12px}
+  .helpline-ic{font-size:26px;flex-shrink:0}
+  .helpline-name{font-size:13px;font-weight:700;color:#1e1b2e}
+  .helpline-num{font-size:22px;font-weight:800;color:#6b21a8;letter-spacing:1px}
+
+  /* HISTORY */
+  .hist-card{background:#fff;border-radius:13px;padding:14px;margin-bottom:8px;box-shadow:0 1px 7px rgba(107,33,168,.07);display:flex;gap:12px;align-items:flex-start}
+  .hist-type{font-size:13px;font-weight:700;color:#1e1b2e}
+  .hist-time{font-size:11px;color:#6b7280;margin-top:2px}
+  .hist-loc{font-size:11px;color:#6b21a8;font-weight:500;margin-top:3px}
+
+  /* PROFILE */
+  .profile-hero{background:linear-gradient(135deg,#6b21a8,#c026d3);border-radius:18px;padding:24px;text-align:center;color:#fff;margin-bottom:14px}
+  .profile-av{width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-size:28px;border:3px solid rgba(255,255,255,.5);margin:0 auto 12px}
+  .profile-name{font-size:18px;font-weight:800}
+  .profile-email{font-size:12px;opacity:.8;margin-top:3px}
+  .setting-row{background:#fff;border-radius:12px;padding:13px 15px;display:flex;align-items:center;gap:12px;margin-bottom:8px;cursor:pointer;transition:background .2s;box-shadow:0 1px 6px rgba(107,33,168,.06)}
+  .setting-row:hover{background:#f5f0ff}
+  .sr-ic{font-size:18px;width:28px;text-align:center;flex-shrink:0}
+  .sr-label{flex:1;font-size:13px;font-weight:500;color:#1e1b2e}
+  .sr-arr{color:#9ca3af;font-size:16px}
+
+  /* FAKE CALL */
+  .fake-call-bg{background:linear-gradient(180deg,#1e1b2e,#2d1b69);border-radius:18px;padding:32px 20px;text-align:center;color:#fff;margin-bottom:14px}
+  .caller-avatar{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#c026d3);display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto 14px;box-shadow:0 0 0 8px rgba(124,58,237,.2);animation:pulse-avatar 2s ease-in-out infinite}
+  @keyframes pulse-avatar{0%,100%{box-shadow:0 0 0 8px rgba(124,58,237,.2)}50%{box-shadow:0 0 0 16px rgba(124,58,237,.1)}}
+  .caller-name{font-size:22px;font-weight:800;margin-bottom:6px}
+  .caller-status{font-size:13px;opacity:.7;margin-bottom:28px}
+  .call-actions{display:flex;justify-content:space-around}
+  .call-btn{width:58px;height:58px;border-radius:50%;border:none;cursor:pointer;font-size:24px;display:flex;align-items:center;justify-content:center;transition:transform .15s}
+  .call-btn:hover{transform:scale(1.08)}
+  .call-decline{background:#dc2626}
+  .call-accept{background:#16a34a}
+  .call-lbl{font-size:11px;color:rgba(255,255,255,.6);margin-top:6px}
+
+  /* SOS OVERLAY */
+  .sos-overlay{position:absolute;inset:0;background:linear-gradient(135deg,rgba(220,38,38,.97),rgba(185,28,28,1));display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:32px 20px;z-index:100;border-radius:24px;animation:sos-in .4s ease}
+  @keyframes sos-in{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+  .sos-ov-ic{font-size:56px;margin-bottom:14px;animation:spin-ic 2s linear infinite}
+  @keyframes spin-ic{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+  .sos-ov-h{font-size:28px;font-weight:800;margin-bottom:8px}
+  .sos-ov-sub{font-size:14px;opacity:.85;margin-bottom:28px;line-height:1.5}
+  .sos-progress{width:180px;height:4px;background:rgba(255,255,255,.25);border-radius:2px;overflow:hidden}
+  .sos-bar{height:100%;background:#fff;border-radius:2px;animation:progress-bar 4s linear forwards}
+  @keyframes progress-bar{from{width:0}to{width:100%}}
+  .btn-cancel-sos{margin-top:20px;padding:11px 24px;border:2px solid rgba(255,255,255,.5);border-radius:12px;background:transparent;color:#fff;font-size:13px;font-weight:700;cursor:pointer;transition:background .2s}
+  .btn-cancel-sos:hover{background:rgba(255,255,255,.15)}
+
+  /* MODAL */
+  .modal-overlay{position:absolute;inset:0;background:rgba(30,27,46,.55);display:flex;align-items:flex-end;justify-content:center;z-index:50;border-radius:24px;backdrop-filter:blur(3px)}
+  .modal{background:#fff;border-radius:20px 20px 14px 14px;padding:24px 20px;width:100%;animation:modal-up .3s cubic-bezier(.34,1.4,.64,1)}
+  @keyframes modal-up{from{transform:translateY(50px);opacity:0}to{transform:translateY(0);opacity:1}}
+  .modal-h{font-size:16px;font-weight:700;color:#1e1b2e;margin-bottom:16px}
+  .modal-actions{display:flex;gap:8px;margin-top:16px}
+  .btn-sec{flex:1;padding:11px;border:1.5px solid #e5e7eb;border-radius:10px;background:#fff;font-size:13px;font-weight:600;color:#6b7280;cursor:pointer;transition:all .2s}
+  .btn-sec:hover{border-color:#7c3aed;color:#7c3aed}
+  .btn-danger{flex:1;padding:11px;border:none;border-radius:10px;background:#dc2626;color:#fff;font-size:13px;font-weight:700;cursor:pointer}
+
+  /* TOAST */
+  .toast{position:absolute;top:16px;left:50%;transform:translateX(-50%);background:#1e1b2e;color:#fff;padding:10px 18px;border-radius:12px;font-size:13px;font-weight:500;z-index:200;white-space:nowrap;animation:toast-in .3s ease;pointer-events:none}
+  .toast.success{background:#16a34a}
+  .toast.danger{background:#dc2626}
+  @keyframes toast-in{from{transform:translateX(-50%) translateY(-12px);opacity:0}to{transform:translateX(-50%) translateY(0);opacity:1}}
+</style>
+
+<div id="shelid">
+
+  <!-- AUTH SCREEN -->
+  <div id="auth-screen" class="screen active">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <div class="logo-badge">🛡️</div>
+        <span class="logo-name">SHElid</span>
+      </div>
+      <div id="auth-login-view">
+        <div class="auth-h">Welcome back</div>
+        <div class="auth-sub">Sign in to your safety dashboard</div>
+        <div class="tab-row">
+          <button class="tab-btn on" id="tab-email-btn" onclick="switchLoginTab('email')">Email</button>
+          <button class="tab-btn" id="tab-phone-btn" onclick="switchLoginTab('phone')">Phone</button>
+        </div>
+        <label class="lbl" id="login-input-label">Email Address</label>
+        <input class="inp" id="login-identifier" type="email" placeholder="you@email.com">
+        <label class="lbl">Password</label>
+        <input class="inp" id="login-password" type="password" placeholder="••••••••">
+        <div id="login-err" style="color:#dc2626;font-size:12px;margin-bottom:8px;display:none"></div>
+        <button class="btn-grad" onclick="doLogin()">Sign In →</button>
+        <div class="divline"><span>or</span></div>
+        <button class="btn-google" onclick="doGoogleLogin()">
+          <svg width="16" height="16" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.5 1.2 8.9 3.2l6.6-6.6C35.4 2.4 30.1 0 24 0 14.7 0 6.7 5.5 2.7 13.6l7.8 6C12.4 13.1 17.8 9.5 24 9.5z"/><path fill="#34A853" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h12.4c-.5 2.9-2.2 5.3-4.7 6.9l7.3 5.7c4.3-3.9 6.7-9.7 6.7-16.6z"/><path fill="#FBBC05" d="M10.5 28.4A14.4 14.4 0 0 1 9.5 24c0-1.5.3-3 .7-4.4l-7.8-6A23.9 23.9 0 0 0 0 24c0 3.9.9 7.5 2.7 10.8l7.8-6.4z"/><path fill="#4285F4" d="M24 48c6.1 0 11.3-2 15-5.5l-7.3-5.7c-2 1.4-4.6 2.2-7.7 2.2-6.2 0-11.5-4.2-13.4-9.9l-7.8 6A23.9 23.9 0 0 0 24 48z"/></svg>
+          Continue with Google
+        </button>
+        <div class="auth-sw">No account? <button onclick="showSignup()">Sign up free</button></div>
+      </div>
+      <div id="auth-signup-view" style="display:none">
+        <div class="auth-h">Create account</div>
+        <div class="auth-sub">Join SHElid — stay safe, stay connected</div>
+        <button class="btn-google" onclick="doGoogleLogin()">
+          <svg width="16" height="16" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.5 1.2 8.9 3.2l6.6-6.6C35.4 2.4 30.1 0 24 0 14.7 0 6.7 5.5 2.7 13.6l7.8 6C12.4 13.1 17.8 9.5 24 9.5z"/><path fill="#34A853" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h12.4c-.5 2.9-2.2 5.3-4.7 6.9l7.3 5.7c4.3-3.9 6.7-9.7 6.7-16.6z"/><path fill="#FBBC05" d="M10.5 28.4A14.4 14.4 0 0 1 9.5 24c0-1.5.3-3 .7-4.4l-7.8-6A23.9 23.9 0 0 0 0 24c0 3.9.9 7.5 2.7 10.8l7.8-6.4z"/><path fill="#4285F4" d="M24 48c6.1 0 11.3-2 15-5.5l-7.3-5.7c-2 1.4-4.6 2.2-7.7 2.2-6.2 0-11.5-4.2-13.4-9.9l-7.8 6A23.9 23.9 0 0 0 24 48z"/></svg>
+          Sign up with Google
+        </button>
+        <div class="divline"><span>or with email</span></div>
+        <label class="lbl">Full Name</label>
+        <input class="inp" id="su-name" type="text" placeholder="Your full name">
+        <label class="lbl">Email Address</label>
+        <input class="inp" id="su-email" type="email" placeholder="you@email.com">
+        <label class="lbl">Phone Number</label>
+        <input class="inp" id="su-phone" type="tel" placeholder="+91 XXXXX XXXXX">
+        <label class="lbl">Gender</label>
+        <select class="sel" id="su-gender">
+          <option value="female">Female</option>
+          <option value="male">Male</option>
+          <option value="other">Prefer not to say</option>
+        </select>
+        <label class="lbl">Password</label>
+        <input class="inp" id="su-password" type="password" placeholder="Min. 8 characters">
+        <div id="signup-err" style="color:#dc2626;font-size:12px;margin-bottom:8px;display:none"></div>
+        <button class="btn-grad" onclick="doSignup()">Create Account →</button>
+        <div class="auth-sw">Already have one? <button onclick="showLogin()">Sign in</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP SCREEN -->
+  <div id="main-screen" class="screen" style="flex-direction:column;position:relative">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div class="tb-logo">SHElid</div>
+      <div class="tb-right">
+        <span class="live-badge" id="live-badge" style="display:none">LIVE</span>
+        <div class="user-av" id="user-avatar" onclick="goTab('profile')">K</div>
+      </div>
+    </div>
+
+    <!-- HOME TAB -->
+    <div id="tab-home" class="content-scroll">
+      <div class="sos-zone">
+        <div class="sos-greeting">Hello, <strong id="home-name">Kavya</strong> 👋</div>
+        <div id="status-indicator" style="margin:8px 0 14px">
+          <span class="status-pill safe"><span class="s-dot safe"></span>You're Safe</span>
+        </div>
+        <button class="sos-btn-wrap" onclick="triggerSOS()" aria-label="Emergency SOS">
+          <div class="sos-inner">
+            <div class="sos-word">SOS</div>
+            <div style="font-size:9px;opacity:.85;margin-top:2px">HOLD FOR HELP</div>
+          </div>
+        </button>
+        <div class="sos-hint-text">Tap SOS · Shake phone twice for silent alert</div>
+      </div>
+
+      <div class="shake-hint">
+        <span class="shake-ic">📳</span>
+        <span class="shake-txt">Shake your phone twice quickly to silently alert your trusted contacts.</span>
+      </div>
+
+      <div class="sec-h">Quick Actions</div>
+      <div class="qa-grid">
+        <button class="qa-btn" onclick="goTab('map')"><span class="qa-icon">🗺️</span><span class="qa-label">Safe Places Near Me</span></button>
+        <button class="qa-btn" onclick="goTab('contacts')"><span class="qa-icon">👥</span><span class="qa-label">Trusted Contacts</span></button>
+        <button class="qa-btn" onclick="goTab('location')"><span class="qa-icon">📍</span><span class="qa-label">Share Location</span></button>
+        <button class="qa-btn" onclick="goTab('fakecall')"><span class="qa-icon">📞</span><span class="qa-label">Fake Call</span></button>
+      </div>
+
+      <div class="sec-h">Recent Alerts</div>
+      <div id="home-recent-alerts"></div>
+    </div>
+
+    <!-- MAP TAB -->
+    <div id="tab-map" class="content-scroll" style="display:none">
+      <div class="sec-h">Safe Places Near You</div>
+      <div class="map-placeholder">
+        <div class="map-pin">📍</div>
+        <div class="map-note"><strong>Live Map</strong> — Connect your Google Maps API key in Profile → Settings to activate real-time nearby locations.</div>
+      </div>
+      <div class="filter-row" id="map-filters">
+        <button class="f-btn on" onclick="filterMap('all',this)">All</button>
+        <button class="f-btn" onclick="filterMap('police',this)">Police</button>
+        <button class="f-btn" onclick="filterMap('hospital',this)">Hospital</button>
+        <button class="f-btn" onclick="filterMap('station',this)">Station</button>
+        <button class="f-btn" onclick="filterMap('shop',this)">Shop</button>
+      </div>
+      <div id="map-places"></div>
+    </div>
+
+    <!-- CONTACTS TAB -->
+    <div id="tab-contacts" class="content-scroll" style="display:none;position:relative">
+      <div class="sec-h">Trusted Contacts</div>
+      <div style="font-size:12px;color:#6b7280;margin-bottom:14px">These contacts receive your SOS alerts and live location.</div>
+      <div id="contacts-list"></div>
+      <button class="fab-btn" onclick="openAddContact()" title="Add contact" style="position:fixed;bottom:80px;right:calc(50% - 195px + 16px)">＋</button>
+    </div>
+
+    <!-- LOCATION TAB -->
+    <div id="tab-location" class="content-scroll" style="display:none">
+      <div class="sec-h">Live Location Sharing</div>
+      <div class="card">
+        <div class="toggle-row">
+          <div class="toggle-label">
+            <h4>Real-time Tracking</h4>
+            <p>Share live location with trusted contacts</p>
+          </div>
+          <button class="toggle off" id="location-toggle" onclick="toggleLocation()"><span class="toggle-thumb"></span></button>
+        </div>
+        <div id="location-info-box" style="display:none" class="loc-info-box">
+          📍 Location: 13.0827°N, 80.2707°E — Anna Nagar, Chennai<br>
+          <span style="font-size:11px">Updated just now · Shared with 3 contacts</span>
+        </div>
+      </div>
+
+      <div class="sec-h">Share Your Location Now</div>
+      <div style="font-size:12px;color:#6b7280;margin-bottom:10px">Send your current location to someone instantly:</div>
+      <div class="share-row">
+        <button class="share-opt" onclick="shareVia('SMS')"><div class="share-opt-ic">💬</div>SMS</button>
+        <button class="share-opt" onclick="shareVia('WhatsApp')"><div class="share-opt-ic">📱</div>WhatsApp</button>
+        <button class="share-opt" onclick="shareVia('Email')"><div class="share-opt-ic">📧</div>Email</button>
+      </div>
+
+      <div class="sec-h">Your Location Link</div>
+      <div class="link-row">
+        <div class="link-txt">https://shelid.app/live?uid=u_7x9k2&token=••••••</div>
+        <button class="ic-btn" onclick="showToast('Link copied ✓','success')">📋</button>
+      </div>
+    </div>
+
+    <!-- TIPS TAB -->
+    <div id="tab-tips" class="content-scroll" style="display:none">
+      <div class="sec-h">Safety Resources</div>
+      <div class="tab-row" style="margin-bottom:16px">
+        <button class="tab-btn on" id="tips-tab-btn" onclick="switchTipsSection('tips')">Safety Tips</button>
+        <button class="tab-btn" id="helplines-tab-btn" onclick="switchTipsSection('helplines')">Helplines</button>
+      </div>
+      <div id="tips-section"></div>
+      <div id="helplines-section" style="display:none"></div>
+    </div>
+
+    <!-- HISTORY TAB -->
+    <div id="tab-history" class="content-scroll" style="display:none">
+      <div class="sec-h">Alert History</div>
+      <div id="alert-history-list"></div>
+    </div>
+
+    <!-- FAKECALL TAB -->
+    <div id="tab-fakecall" class="content-scroll" style="display:none">
+      <div class="sec-h">Fake Call</div>
+      <div class="card" style="margin-bottom:14px">
+        <div style="font-size:13px;color:#6b7280;margin-bottom:14px;line-height:1.6">Simulate an incoming call to help you escape an unsafe or uncomfortable situation discreetly.</div>
+        <label class="lbl">Caller Name</label>
+        <input class="inp" id="fake-caller" value="Mom" placeholder="e.g. Mom, Priya, Officer">
+        <label class="lbl">Call Delay</label>
+        <select class="sel" id="fake-delay">
+          <option value="5">5 seconds</option>
+          <option value="10">10 seconds</option>
+          <option value="15">15 seconds</option>
+          <option value="30">30 seconds</option>
+          <option value="60">60 seconds</option>
+        </select>
+        <button class="btn-grad" id="fake-call-btn" onclick="startFakeCall()">📞 Start Fake Call</button>
+      </div>
+      <div class="tip-card" style="border-left-color:#d97706">
+        <div class="tip-cat" style="color:#d97706">How to use</div>
+        <div class="tip-title">Escape with confidence</div>
+        <div class="tip-body">Set the timer, pocket your phone, and when the "call" comes — answer it out loud. Use it to excuse yourself naturally from any situation without drawing suspicion.</div>
+      </div>
+      <div id="fake-call-ui" style="display:none">
+        <div class="fake-call-bg">
+          <div class="caller-avatar">👩</div>
+          <div class="caller-name" id="fc-caller-name">Mom</div>
+          <div class="caller-status">SHElid Fake Call · Incoming…</div>
+          <div class="call-actions">
+            <div style="text-align:center"><button class="call-btn call-decline" onclick="endFakeCall()">📵</button><div class="call-lbl">Decline</div></div>
+            <div style="text-align:center"><button class="call-btn call-accept" onclick="endFakeCall()">📞</button><div class="call-lbl">Accept</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROFILE TAB -->
+    <div id="tab-profile" class="content-scroll" style="display:none">
+      <div class="profile-hero">
+        <div class="profile-av" id="profile-avatar-text">👤</div>
+        <div class="profile-name" id="profile-name-text">Kavya Reddy</div>
+        <div class="profile-email" id="profile-email-text">kavya@email.com</div>
+      </div>
+      <div class="setting-row"><span class="sr-ic">👤</span><span class="sr-label">Edit Profile</span><span class="sr-arr">›</span></div>
+      <div class="setting-row" onclick="goTab('history')"><span class="sr-ic">📋</span><span class="sr-label">Alert History</span><span class="sr-arr">›</span></div>
+      <div class="setting-row"><span class="sr-ic">🔔</span><span class="sr-label">Notifications</span><span class="sr-arr">›</span></div>
+      <div class="setting-row"><span class="sr-ic">🗺️</span><span class="sr-label">Configure Maps API</span><span class="sr-arr">›</span></div>
+      <div class="setting-row"><span class="sr-ic">🔒</span><span class="sr-label">Privacy & Security</span><span class="sr-arr">›</span></div>
+      <div class="setting-row"><span class="sr-ic">ℹ️</span><span class="sr-label">About SHElid</span><span class="sr-arr">›</span></div>
+      <div class="setting-row" onclick="doLogout()" style="margin-top:6px"><span class="sr-ic">🚪</span><span class="sr-label" style="color:#dc2626">Sign Out</span><span class="sr-arr">›</span></div>
+    </div>
+
+    <!-- BOTTOM NAV -->
+    <div class="bottom-nav">
+      <button class="nav-item on" id="nav-home" onclick="goTab('home')"><i class="ti ti-home" aria-hidden="true"></i>Home<div class="nav-dot"></div></button>
+      <button class="nav-item" id="nav-map" onclick="goTab('map')"><i class="ti ti-map" aria-hidden="true"></i>Safe Map<div class="nav-dot"></div></button>
+      <button class="nav-item" id="nav-contacts" onclick="goTab('contacts')"><i class="ti ti-users" aria-hidden="true"></i>Contacts<div class="nav-dot"></div></button>
+      <button class="nav-item" id="nav-tips" onclick="goTab('tips')"><i class="ti ti-shield-check" aria-hidden="true"></i>Tips<div class="nav-dot"></div></button>
+      <button class="nav-item" id="nav-profile" onclick="goTab('profile')"><i class="ti ti-user-circle" aria-hidden="true"></i>Profile<div class="nav-dot"></div></button>
+    </div>
+
+    <!-- SOS OVERLAY -->
+    <div id="sos-overlay" class="sos-overlay" style="display:none">
+      <div class="sos-ov-ic">🚨</div>
+      <div class="sos-ov-h">ALERT SENT!</div>
+      <div class="sos-ov-sub">Emergency contacts notified<br>Your live location is being shared</div>
+      <div class="sos-progress"><div class="sos-bar" id="sos-bar"></div></div>
+      <button class="btn-cancel-sos" onclick="cancelSOS()">Cancel Alert</button>
+    </div>
+
+    <!-- CONTACT MODAL -->
+    <div id="contact-modal" class="modal-overlay" style="display:none" onclick="closeContactModal()">
+      <div class="modal" onclick="event.stopPropagation()">
+        <div class="modal-h" id="contact-modal-title">Add Trusted Contact</div>
+        <label class="lbl">Full Name</label>
+        <input class="inp" id="cm-name" placeholder="Full name">
+        <label class="lbl">Phone Number</label>
+        <input class="inp" id="cm-phone" placeholder="+91 XXXXX XXXXX" type="tel">
+        <label class="lbl">Relationship</label>
+        <input class="inp" id="cm-relation" placeholder="Family / Friend / Colleague">
+        <div class="modal-actions">
+          <button class="btn-sec" onclick="closeContactModal()">Cancel</button>
+          <button class="btn-grad" style="flex:1;margin:0" onclick="saveContact()">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DELETE MODAL -->
+    <div id="delete-modal" class="modal-overlay" style="display:none" onclick="closeDeleteModal()">
+      <div class="modal" onclick="event.stopPropagation()">
+        <div class="modal-h">Remove Contact?</div>
+        <div style="font-size:13px;color:#6b7280">This contact won't receive future emergency alerts.</div>
+        <div class="modal-actions">
+          <button class="btn-sec" onclick="closeDeleteModal()">Keep</button>
+          <button class="btn-danger" onclick="confirmDelete()">Remove</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main-screen -->
+
+</div><!-- /shelid -->
+
+<script>
+const $ = id => document.getElementById(id);
+
+// ── State ──────────────────────────────────────────────────────────
+let state = {
+  user: null,
+  activeTab: 'home',
+  locationSharing: false,
+  sosActive: false,
+  contacts: [
+    {id:1, name:'Mom', phone:'+91 98765 43210', relation:'Family'},
+    {id:2, name:'Priya Sharma', phone:'+91 87654 32109', relation:'Friend'},
+    {id:3, name:'Ravi Kumar', phone:'+91 76543 21098', relation:'Brother'},
+  ],
+  alertHistory: [
+    {id:1, type:'SOS Button', icon:'🆘', time:'Today, 2:34 PM', loc:'Anna Nagar, Chennai'},
+    {id:2, type:'Shake Detection', icon:'📳', time:'Yesterday, 11:20 PM', loc:'T. Nagar, Chennai'},
+    {id:3, type:'SOS Button', icon:'🆘', time:'12 Jun, 6:45 PM', loc:'Adyar, Chennai'},
+    {id:4, type:'Location Shared', icon:'📍', time:'10 Jun, 9:10 AM', loc:'Mylapore, Chennai'},
+  ],
+  editingContact: null,
+  deleteTarget: null,
+  fakeCallTimer: null,
+  loginTab: 'email',
+};
+
+const PLACES = [
+  {name:'Anna Nagar Police Station',dist:'0.4 km',type:'police',icon:'🚔'},
+  {name:'Apollo Hospital',dist:'0.8 km',type:'hospital',icon:'🏥'},
+  {name:'Chennai Central Railway',dist:'1.2 km',type:'station',icon:'🚉'},
+  {name:'Spencer\'s Mall',dist:'1.5 km',type:'shop',icon:'🏬'},
+  {name:'Park Town Police Station',dist:'1.9 km',type:'police',icon:'🚔'},
+  {name:'Government General Hospital',dist:'2.3 km',type:'hospital',icon:'🏥'},
+];
+
+const TIPS = [
+  {cat:'Self Defence',title:'The SING technique',body:'Target Solar plexus, Instep, Nose, and Groin — four vulnerable spots to quickly escape a physical threat.'},
+  {cat:'Digital Safety',title:'Share your live location',body:'When going somewhere unfamiliar, share your live location with a trusted contact in advance — every time.'},
+  {cat:'Awareness',title:'Trust your instincts',body:'If a situation or person feels wrong, leave immediately. You never owe anyone an explanation for protecting yourself.'},
+  {cat:'Public Transport',title:'Position yourself wisely',body:'Sit near the driver, conductor, or other women. Stay in well-lit, busy compartments and near emergency exits.'},
+  {cat:'Night Safety',title:'Stay on a call',body:'When walking alone at night, stay on a call with someone who knows your route — it deters potential threats.'},
+];
+
+const HELPLINES = [
+  {name:'Women Helpline',num:'1091',icon:'📞'},
+  {name:'Police Emergency',num:'100',icon:'🚔'},
+  {name:'Ambulance',num:'108',icon:'🚑'},
+  {name:'Anti-Stalking Helpline',num:'1096',icon:'🛡️'},
+  {name:'Child Helpline',num:'1098',icon:'👧'},
+];
+
+// ── Toast ──────────────────────────────────────────────────────────
+let toastTimer;
+function showToast(msg, type='') {
+  const old = document.querySelector('.toast');
+  if(old) old.remove();
+  clearTimeout(toastTimer);
+  const t = document.createElement('div');
+  t.className = 'toast ' + type;
+  t.textContent = msg;
+  $('main-screen').appendChild(t);
+  toastTimer = setTimeout(() => t.remove(), 2800);
+}
+
+// ── Auth ───────────────────────────────────────────────────────────
+function switchLoginTab(tab) {
+  state.loginTab = tab;
+  $('tab-email-btn').className = 'tab-btn' + (tab==='email'?' on':'');
+  $('tab-phone-btn').className = 'tab-btn' + (tab==='phone'?' on':'');
+  const inp = $('login-identifier');
+  $('login-input-label').textContent = tab==='email' ? 'Email Address' : 'Phone Number';
+  inp.type = tab==='email' ? 'email' : 'tel';
+  inp.placeholder = tab==='email' ? 'you@email.com' : '+91 XXXXX XXXXX';
+}
+function showSignup() {
+  $('auth-login-view').style.display='none';
+  $('auth-signup-view').style.display='block';
+}
+function showLogin() {
+  $('auth-signup-view').style.display='none';
+  $('auth-login-view').style.display='block';
+}
+function doLogin() {
+  const id = $('login-identifier').value.trim();
+  const pw = $('login-password').value;
+  if(!id || !pw) { showAuthErr('login-err','Fill in all fields.'); return; }
+  loginAs({name:'Kavya Reddy', email: state.loginTab==='email' ? id : '', phone: state.loginTab==='phone' ? id : '+91 98765 43210'});
+}
+function doGoogleLogin() {
+  loginAs({name:'Kavya Reddy', email:'kavya.reddy@gmail.com', phone:'+91 98765 43210'});
+}
+function doSignup() {
+  const name=$('su-name').value.trim(), email=$('su-email').value.trim(), phone=$('su-phone').value.trim(), pw=$('su-password').value;
+  if(!name||!email||!phone||!pw) { showAuthErr('signup-err','All fields are required.'); return; }
+  if(pw.length < 8) { showAuthErr('signup-err','Password must be at least 8 characters.'); return; }
+  loginAs({name, email, phone});
+}
+function showAuthErr(id, msg) {
+  const el=$(id); el.textContent=msg; el.style.display='block';
+  setTimeout(()=>el.style.display='none',3000);
+}
+function loginAs(user) {
+  state.user = user;
+  $('home-name').textContent = user.name.split(' ')[0];
+  $('user-avatar').textContent = user.name[0];
+  $('profile-avatar-text').textContent = user.name.split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase();
+  $('profile-name-text').textContent = user.name;
+  $('profile-email-text').textContent = user.email || user.phone;
+  $('auth-screen').classList.remove('active');
+  $('main-screen').classList.add('active');
+  renderAll();
+  goTab('home');
+}
+function doLogout() {
+  state.user=null; state.locationSharing=false; state.sosActive=false;
+  $('main-screen').classList.remove('active');
+  $('auth-screen').classList.add('active');
+  cancelSOS();
+}
+
+// ── Tab navigation ─────────────────────────────────────────────────
+const TAB_IDS = ['home','map','contacts','location','tips','history','fakecall','profile'];
+const NAV_TABS = ['home','map','contacts','tips','profile'];
+
+function goTab(tab) {
+  state.activeTab = tab;
+  TAB_IDS.forEach(id => {
+    const el=$('tab-'+id);
+    if(el) el.style.display = id===tab ? 'block' : 'none';
+  });
+  NAV_TABS.forEach(id => {
+    const btn=$('nav-'+id);
+    if(btn) btn.className = 'nav-item' + (id===tab?' on':'');
+  });
+  if(tab==='map') renderPlaces('all');
+  if(tab==='tips') renderTips();
+  if(tab==='history') renderHistory();
+  if(tab==='contacts') renderContacts();
+}
+
+// ── Render ─────────────────────────────────────────────────────────
+function renderAll() {
+  renderPlaces('all');
+  renderTips();
+  renderHistory();
+  renderContacts();
+  renderHomeAlerts();
+}
+
+function renderPlaces(filter) {
+  const list = $('map-places');
+  const places = filter==='all' ? PLACES : PLACES.filter(p=>p.type===filter);
+  list.innerHTML = places.map(p=>`
+    <div class="loc-card">
+      <div class="loc-ic">${p.icon}</div>
+      <div style="flex:1">
+        <div class="loc-name">${p.name}</div>
+        <div class="loc-dist">🧭 ${p.dist} away</div>
+      </div>
+      <span class="loc-type-badge badge-${p.type}">${p.type}</span>
+    </div>`).join('');
+}
+
+function filterMap(type, btn) {
+  document.querySelectorAll('.f-btn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  renderPlaces(type);
+}
+
+function renderTips() {
+  $('tips-section').innerHTML = TIPS.map(t=>`
+    <div class="tip-card">
+      <div class="tip-cat">${t.cat}</div>
+      <div class="tip-title">${t.title}</div>
+      <div class="tip-body">${t.body}</div>
+    </div>`).join('');
+  $('helplines-section').innerHTML = HELPLINES.map(h=>`
+    <div class="helpline-card">
+      <div class="helpline-ic">${h.icon}</div>
+      <div>
+        <div class="helpline-name">${h.name}</div>
+        <div class="helpline-num">${h.num}</div>
+      </div>
+    </div>`).join('');
+}
+
+function switchTipsSection(sec) {
+  $('tips-tab-btn').className='tab-btn'+(sec==='tips'?' on':'');
+  $('helplines-tab-btn').className='tab-btn'+(sec==='helplines'?' on':'');
+  $('tips-section').style.display = sec==='tips'?'block':'none';
+  $('helplines-section').style.display = sec==='helplines'?'block':'none';
+}
+
+function renderHistory() {
+  $('alert-history-list').innerHTML = `<div style="font-size:12px;color:#6b7280;margin-bottom:12px">${state.alertHistory.length} alerts sent</div>` +
+    state.alertHistory.map(a=>`
+    <div class="hist-card">
+      <div style="font-size:20px;margin-top:2px">${a.icon}</div>
+      <div>
+        <div class="hist-type">${a.type}</div>
+        <div class="hist-time">🕐 ${a.time}</div>
+        <div class="hist-loc">📍 ${a.loc}</div>
+      </div>
+    </div>`).join('');
+}
+
+function renderHomeAlerts() {
+  $('home-recent-alerts').innerHTML = state.alertHistory.slice(0,2).map(a=>`
+    <div class="hist-card">
+      <div style="font-size:20px;margin-top:2px">${a.icon}</div>
+      <div>
+        <div class="hist-type">${a.type}</div>
+        <div class="hist-time">🕐 ${a.time}</div>
+        <div class="hist-loc">📍 ${a.loc}</div>
+      </div>
+    </div>`).join('');
+}
+
+function renderContacts() {
+  $('contacts-list').innerHTML = state.contacts.map(c=>`
+    <div class="contact-card">
+      <div class="c-av">${c.name[0]}</div>
+      <div style="flex:1">
+        <div class="c-name">${c.name}</div>
+        <div class="c-phone">${c.phone}</div>
+        <div class="c-rel">${c.relation}</div>
+      </div>
+      <button class="ic-btn" onclick="openEditContact(${c.id})" title="Edit">✏️</button>
+      <button class="ic-btn del" onclick="openDelete(${c.id})" title="Delete">🗑️</button>
+    </div>`).join('');
+}
+
+// ── Contacts CRUD ──────────────────────────────────────────────────
+function openAddContact() {
+  state.editingContact = null;
+  $('contact-modal-title').textContent = 'Add Trusted Contact';
+  $('cm-name').value=''; $('cm-phone').value=''; $('cm-relation').value='';
+  $('contact-modal').style.display='flex';
+}
+function openEditContact(id) {
+  const c = state.contacts.find(x=>x.id===id);
+  if(!c) return;
+  state.editingContact = id;
+  $('contact-modal-title').textContent = 'Edit Contact';
+  $('cm-name').value=c.name; $('cm-phone').value=c.phone; $('cm-relation').value=c.relation;
+  $('contact-modal').style.display='flex';
+}
+function closeContactModal() { $('contact-modal').style.display='none'; }
+function saveContact() {
+  const name=$('cm-name').value.trim(), phone=$('cm-phone').value.trim(), relation=$('cm-relation').value.trim();
+  if(!name||!phone) { showToast('Name and phone are required','danger'); return; }
+  if(state.editingContact) {
+    state.contacts = state.contacts.map(c => c.id===state.editingContact ? {...c,name,phone,relation} : c);
+    showToast('Contact updated ✓','success');
+  } else {
+    state.contacts.push({id:Date.now(), name, phone, relation});
+    showToast('Contact added ✓','success');
+  }
+  closeContactModal();
+  renderContacts();
+}
+function openDelete(id) {
+  state.deleteTarget=id;
+  $('delete-modal').style.display='flex';
+}
+function closeDeleteModal() { $('delete-modal').style.display='none'; }
+function confirmDelete() {
+  state.contacts = state.contacts.filter(c=>c.id!==state.deleteTarget);
+  state.deleteTarget=null;
+  closeDeleteModal();
+  renderContacts();
+  showToast('Contact removed');
+}
+
+// ── SOS ───────────────────────────────────────────────────────────
+function triggerSOS() {
+  if(state.sosActive) return;
+  state.sosActive = true;
+  state.locationSharing = true;
+  updateLocationUI();
+  $('sos-overlay').style.display='flex';
+  // reset progress bar animation
+  const bar = $('sos-bar');
+  bar.style.animation='none';
+  void bar.offsetWidth;
+  bar.style.animation='progress-bar 4s linear forwards';
+  // add to history
+  const now = new Date();
+  state.alertHistory.unshift({id:Date.now(),type:'SOS Button',icon:'🆘',time:'Just now',loc:'Your current location'});
+  renderHomeAlerts();
+}
+function cancelSOS() {
+  state.sosActive=false;
+  $('sos-overlay').style.display='none';
+  showToast('Alert cancelled');
+}
+
+// ── Location ───────────────────────────────────────────────────────
+function toggleLocation() {
+  state.locationSharing = !state.locationSharing;
+  updateLocationUI();
+  showToast(state.locationSharing ? 'Live location sharing started ✓' : 'Location sharing stopped', state.locationSharing?'success':'');
+}
+function updateLocationUI() {
+  const tog=$('location-toggle');
+  tog.className='toggle '+(state.locationSharing?'on':'off');
+  $('location-info-box').style.display=state.locationSharing?'block':'none';
+  const badge=$('live-badge');
+  badge.style.display=state.locationSharing?'inline-block':'none';
+  const pill=$('status-indicator');
+  pill.innerHTML=state.locationSharing
+    ? '<span class="status-pill live"><span class="s-dot live"></span>Sharing Location</span>'
+    : '<span class="status-pill safe"><span class="s-dot safe"></span>You\'re Safe</span>';
+}
+function shareVia(method) { showToast(`Location link sent via ${method} ✓`,'success'); }
+
+// ── Fake Call ─────────────────────────────────────────────────────
+function startFakeCall() {
+  const delay = parseInt($('fake-delay').value);
+  const caller = $('fake-caller').value.trim() || 'Mom';
+  const btn = $('fake-call-btn');
+  if(state.fakeCallTimer) { clearTimeout(state.fakeCallTimer); state.fakeCallTimer=null; btn.textContent='📞 Start Fake Call'; return; }
+  showToast(`Fake call incoming in ${delay}s…`);
+  btn.textContent=`⏳ ${delay}s — Tap to cancel`;
+  state.fakeCallTimer = setTimeout(()=>{
+    $('fake-call-ui').style.display='block';
+    $('fc-caller-name').textContent=caller;
+    btn.textContent='📞 Start Fake Call';
+    state.fakeCallTimer=null;
+  }, delay*1000);
+}
+function endFakeCall() {
+  $('fake-call-ui').style.display='none';
+  showToast('Call ended');
+}
+
+// ── Shake detection ────────────────────────────────────────────────
+let lastShakeTime=0, shakeCount=0;
+if(window.DeviceMotionEvent) {
+  window.addEventListener('devicemotion', e=>{
+    const a=e.accelerationIncludingGravity;
+    if(!a) return;
+    const mag=Math.sqrt(a.x**2+a.y**2+a.z**2);
+    if(mag>25) {
+      const now=Date.now();
+      if(now-lastShakeTime<1200) { shakeCount++; if(shakeCount>=2 && !state.sosActive) triggerSOS(); }
+      else shakeCount=1;
+      lastShakeTime=now;
+    }
+  });
+}
+
+// ── Init ──────────────────────────────────────────────────────────
+goTab('home');
+</script>
